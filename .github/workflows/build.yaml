@@ -1,0 +1,35 @@
+name: How can anybody have you lose you?
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  make:
+    name: Create Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+      
+      - name: Get version
+        id: get_version
+        shell: bash
+        run: |
+          VERSION=$(sed -nE 's/^VERSION[[:space:]]*[?:]?=[[:space:]]*([^[:space:]#]+).*/\1/p' Makefile | head -n 1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Release
+        uses: softprops/action-gh-release@master
+        with:
+          tag_name: v${{ steps.get_version.outputs.version }}
+          body: |
+            # 📝 更新日志
+            - 修复和改进。
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+# cubo比较吃对应内核，建议直接在目标服务器上编译；这个CI的作用只是把当前版本创建发布文件。
